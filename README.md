@@ -2,6 +2,8 @@
 
 A full-stack Retrieval-Augmented Generation (RAG) chatbot designed to answer tax-related questions using official Canadian tax documents.
 
+<img src="screenshot.png" alt="Tax Assistant" width="700">
+
 The application combines FastAPI, Next.js, ChromaDB, LangChain, and Ollama to provide document-grounded responses with page-level source citations. Unlike traditional chatbots, answers are generated from retrieved tax documents rather than relying solely on LLM knowledge.
 
 ## Key Highlights
@@ -13,6 +15,9 @@ The application combines FastAPI, Next.js, ChromaDB, LangChain, and Ollama to pr
 - PDF ingestion pipeline
 - Dynamic model selection
 - Source citations and explainability
+- Automated RAG evaluation framework
+- LLM-as-a-Judge answer quality scoring
+- Retrieval performance metrics (Hit Rate & Recall)
 - No paid APIs required
 
 ## Project Structure
@@ -20,19 +25,28 @@ The application combines FastAPI, Next.js, ChromaDB, LangChain, and Ollama to pr
 ```text
 tax_assistant/
 ├── frontend/          → Next.js front-end (chat UI)
+│   ├── app/
+│   │   ├── page.tsx
+│   │   └── layout.tsx
+│   └── package.json
 ├── backend/           → FastAPI back-end
 │   ├── model/
 │   │   └── llm.py
 │   ├── rag/
 │   │   ├── ingest.py
 │   │   └── retriever.py
+│   ├── eval/
+│   │   ├── eval.py
+│   │   ├── metrics.py
+│   │   ├── judge.py
+│   │   └── eval_dataset.jsonl
 │   └── data/
 │       ├── pdfs/
 │       └── vector_store/
 ├── README.md
-├── .gitignore
 └── screenshot.png
 ```
+
 
 ## Features
 
@@ -46,6 +60,11 @@ tax_assistant/
 - Source citations
 - Fully local deployment
 - No paid API keys required
+- Automated RAG evaluation
+- LLM-as-a-Judge answer scoring
+- Retrieval hit rate measurement
+- Retrieval recall measurement
+- Evaluation result reporting
 
 
 ## Architecture
@@ -97,6 +116,11 @@ Response + Source Citations
 - ChromaDB
 - LangChain
 - Ollama
+- RAG Evaluation 
+- LLM Evaluation 
+- Retrieval Metrics 
+- AI System Benchmarking 
+- Dataset Construction
 
 
 ## Getting Started
@@ -270,6 +294,99 @@ data/vector_store/
 ```
 
 
+## Evaluation Framework
+
+The project includes an automated evaluation pipeline to measure both retrieval quality and answer quality of the RAG system.
+
+### Evaluation Metrics
+
+#### 1. LLM-as-a-Judge
+
+Generated answers are scored against reference answers using a locally hosted LLM.
+
+Scoring scale:
+
+| Score | Meaning |
+|---------|---------|
+| 5 | Fully correct |
+| 4 | Mostly correct |
+| 3 | Partially correct |
+| 2 | Largely incorrect |
+| 1 | Incorrect |
+
+#### 2. Retrieval Hit Rate
+
+Measures whether the retriever successfully returns at least one expected source document.
+
+```text
+Hit = True if any expected source is retrieved
+```
+
+#### 3. Retrieval Recall
+
+Measures the percentage of expected sources retrieved.
+```text
+Recall = Retrieved Expected Sources / Total Expected Sources
+```
+#### 4. Pass Rate
+
+A response is considered a pass when:
+
+```text
+Judge Score >= 4
+```
+
+### Running the Evaluation
+
+First, make sure Ollama is running. Then, from the backend directory:
+```bash
+python -m eval.eval
+```
+
+### Evaluation Dataset
+
+The evaluation dataset is stored as JSONL:
+```text
+backend/eval/eval_dataset.jsonl
+```
+
+Example:
+```json
+{
+  "question": "What is the GST rate?",
+  "answer": "The GST rate is 5%.",
+  "expected_sources": [
+    {
+      "file": "tax_document.pdf",
+      "page": 12
+    }
+  ]
+}
+```
+
+### Evaluation Output
+
+Results are written to:
+```text
+backend/eval/eval_results.json
+```
+
+The evaluation script generates a summary report:
+```bash
+========================
+RAG EVALUATION REPORT
+========================
+Questions Evaluated : 6
+Average Judge Score : 4.33/5
+Pass Rate (>=4)     : 100.0%
+Retrieval Hit Rate  : 100.0%
+Average Recall      : 91.7%
+========================
+```
+
+This framework enables systematic measurement of both retrieval effectiveness and answer quality, making it easier to benchmark improvements to the RAG pipeline over time.
+
+
 ## Usage
 
 Open the application in your browser:
@@ -348,7 +465,7 @@ This project is licensed under the MIT License. See the LICENSE file for details
 
 Created by Meysam Rezaee
 
-Built using:
+## Built using:
 
 - FastAPI
 - Next.js

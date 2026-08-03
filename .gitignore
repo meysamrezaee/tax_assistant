@@ -22,6 +22,9 @@ env/
 # =========================
 backend/data/vector_store/
 
+# Evaluation
+backend/eval/eval_results.json
+
 # =========================
 # Next.js
 # =========================

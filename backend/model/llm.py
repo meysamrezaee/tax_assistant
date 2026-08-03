@@ -15,6 +15,9 @@ OLLAMA_MODEL = "llama3:instruct"  # or "llama3:instruct" "mistral:instruct", "ph
 # In-memory chat history (shared globally)
 chat_history = []
 
+def clear_chat_history():
+    global chat_history
+    chat_history = []
 
 def set_model(model_name: str):
     global OLLAMA_MODEL
