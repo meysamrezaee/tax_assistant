@@ -2,7 +2,7 @@
 
 A full-stack Retrieval-Augmented Generation (RAG) chatbot designed to answer tax-related questions using official Canadian tax documents.
 
-<img src="screenshot.png" alt="Tax Assistant" width="700">
+<img src="screenshot.png" alt="Tax Assistant chatbot User Interface">
 
 The application combines FastAPI, Next.js, ChromaDB, LangChain, and Ollama to provide document-grounded responses with page-level source citations. Unlike traditional chatbots, answers are generated from retrieved tax documents rather than relying solely on LLM knowledge.
 
@@ -67,25 +67,17 @@ tax_assistant/
 - Evaluation result reporting
 
 
-## Architecture
+## System Architecture
 
-```text
-User Question
-      ↓
-FastAPI API
-      ↓
-Retriever
-      ↓
-ChromaDB Vector Store
-      ↓
-Relevant Tax Document Chunks
-      ↓
-Prompt Construction
-      ↓
-Ollama LLM
-      ↓
-Response + Source Citations
-```
+<img src="tax_assistant_system_architecture_diagram.jpg" alt="Tax Assistant System Architecture" >
+
+The Tax Assistant uses a Retrieval-Augmented Generation (RAG) pipeline to answer tax-related questions using official Canadian tax documents. Documents are processed offline through an ingestion pipeline, embedded into a ChromaDB vector store, and retrieved at query time to provide grounded responses with source citations.
+
+The architecture consists of three primary stages:
+
+- **Ingestion**: Tax PDFs are chunked, embedded, and stored in ChromaDB.
+- **Retrieval**: User queries are converted into retrieval requests that fetch relevant document chunks.
+- **Generation**: Retrieved context is incorporated into a prompt and sent to a local Ollama-hosted LLM to generate a cited response.
 
 
 ## Tech Stack
@@ -274,7 +266,7 @@ backend/data/pdfs/
 
 ### 7. Build the Vector Database
 
-At first setup, and whenever new PDFs are added, generate embeddings and populate the vector store:
+At first setup, and whenever new PDFs are added, generate embeddings and populate the vector store. Run the following command from the backend directory with the Python virtual environment activated:
 
 ```bash
 python rag/ingest.py
@@ -284,7 +276,7 @@ This will:
 
 - Load PDFs
 - Split documents into chunks
-- Generate embeddings
+- Generate embeddings (BAAI/bge-small-en-v1.5)
 - Store vectors in ChromaDB
 
 The searchable database will be stored in:
