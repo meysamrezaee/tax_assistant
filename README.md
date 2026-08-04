@@ -39,12 +39,13 @@ tax_assistant/
 │   │   ├── eval.py
 │   │   ├── metrics.py
 │   │   ├── judge.py
+│   │   ├── rag_runner.py
+│   │   ├── run_chunk_embedding_experiment.py
 │   │   └── eval_dataset.jsonl
 │   └── data/
 │       ├── pdfs/
 │       └── vector_store/
-├── README.md
-└── screenshot.png
+└── README.md
 ```
 
 
@@ -89,7 +90,7 @@ The architecture consists of three primary stages:
 | LLM | Ollama (Llama 3, Mistral) |
 | Vector Store | ChromaDB |
 | RAG Framework | LangChain |
-| Embeddings | BAAI/bge-small-en-v1.5 |
+| Embeddings | BAAI/bge-small-en-v1.5 (selected through evaluation) |
 | Document Loader | PyPDFLoader |
 
 
@@ -113,6 +114,11 @@ The architecture consists of three primary stages:
 - Retrieval Metrics 
 - AI System Benchmarking 
 - Dataset Construction
+- Embedding Model Evaluation
+- Chunking Strategy Evaluation
+- RAG Experiment Design
+- Retrieval Benchmarking
+- Hyperparameter Evaluation
 
 
 ## Getting Started
@@ -276,7 +282,7 @@ This will:
 
 - Load PDFs
 - Split documents into chunks
-- Generate embeddings (BAAI/bge-small-en-v1.5)
+- Generate embeddings 
 - Store vectors in ChromaDB
 
 The searchable database will be stored in:
@@ -284,6 +290,13 @@ The searchable database will be stored in:
 ```text
 data/vector_store/
 ```
+
+The production configuration currently uses:
+
+- Chunk Size: 1000
+- Embedding Model: BAAI/bge-small-en-v1.5
+
+These values were selected through the automated evaluation framework described below.
 
 
 ## Evaluation Framework
@@ -377,6 +390,50 @@ Average Recall      : 91.7%
 ```
 
 This framework enables systematic measurement of both retrieval effectiveness and answer quality, making it easier to benchmark improvements to the RAG pipeline over time.
+
+
+### Retrieval Configuration Benchmarking
+
+The project supports automated benchmarking of RAG retrieval configurations.
+
+The benchmarking pipeline evaluates combinations of:
+
+- Chunk size
+- Embedding model
+
+Metrics collected include:
+
+- LLM-as-a-Judge score
+- Retrieval Hit Rate
+- Retrieval Recall
+
+Run the experiment:
+
+```bash
+python -m eval.run_chunk_embedding_experiment
+```
+
+> **Note:** The `intfloat/e5-base-v2` embedding model requires significantly more memory than the other evaluated models. On systems with limited available RAM, the benchmarking process may be terminated by the operating system during vector store creation or evaluation. If this occurs, remove `intfloat/e5-base-v2` from the `EMBEDDING_MODELS` list in `run_chunk_embedding_experiment.py` and rerun the experiment.
+
+
+### Selected Retrieval Configuration
+
+A grid search was performed across multiple retrieval configurations by evaluating combinations of:
+
+- Chunk sizes: 500, 1000, 1500
+- Embedding models:
+  - BAAI/bge-small-en-v1.5
+  - sentence-transformers/all-MiniLM-L6-v2
+  - intfloat/e5-base-v2
+
+Each configuration was evaluated using LLM-as-a-Judge scoring, Retrieval Hit Rate, and Retrieval Recall.
+
+Based on the evaluation results, the following configuration was selected for production:
+
+- Chunk Size: 1000
+- Embedding Model: BAAI/bge-small-en-v1.5
+
+This configuration achieved the strongest overall balance of answer quality, retrieval effectiveness, memory usage, and inference performance.
 
 
 ## Usage

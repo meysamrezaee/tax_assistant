@@ -1,13 +1,13 @@
-#rag/retriever.py
+# backend/rag/retriever.py
 
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
-embeddings = HuggingFaceEmbeddings(model_name="BAAI/bge-small-en-v1.5")
-db = Chroma(persist_directory="data/vector_store", embedding_function=embeddings)
-retriever = db.as_retriever(search_kwargs={"k": 4})
 
-def get_context(question: str):
+def get_context(question: str, embedding_model: str = "BAAI/bge-small-en-v1.5", persist_directory: str = "data/vector_store"):
+    embeddings = HuggingFaceEmbeddings(model_name=embedding_model)
+    db = Chroma(persist_directory=persist_directory, embedding_function=embeddings)
+    retriever = db.as_retriever(search_kwargs={"k": 4})
     docs = retriever.invoke(question)
     context = "\n\n".join(doc.page_content for doc in docs)
     sources = []
@@ -18,9 +18,5 @@ def get_context(question: str):
         key = (source, page)
         if key not in seen:
             seen.add(key)
-            sources.append({
-                "file": source.split("/")[-1],
-                "page": page
-            })
+            sources.append({"file": source.split("/")[-1], "page": page})
     return context, sources
-

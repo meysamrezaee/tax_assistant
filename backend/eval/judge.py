@@ -38,7 +38,10 @@ Return ONLY a number from 1 to 5.
                     "content": prompt
                 }
             ],
-            "stream": False
+            "stream": False,
+            "options": {
+                "temperature": 0
+            }
         }
     )
 

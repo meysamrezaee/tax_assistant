@@ -40,7 +40,6 @@ def generate_response(user_input: str) -> str:
     })
 
     # Retrieve relevant document chunks
-    #context = get_context(user_input)
     context, sources = get_context(user_input)
 
     rag_prompt = f"""
