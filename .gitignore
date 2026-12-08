@@ -21,6 +21,9 @@ backend/data/vector_store/
 # Experiment vector stores
 backend/data/experiments/
 
+# temp files
+backend/scratch/
+
 # Evaluations
 backend/eval/eval_results.json
 backend/eval/experiment_results.json

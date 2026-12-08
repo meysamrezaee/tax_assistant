@@ -1,11 +1,15 @@
 # backend/schemas.py
 
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
+
+"""class Source(BaseModel):
+    file: str
+    page: int"""
 
 class Source(BaseModel):
-    file: str
-    page: int
+    title: str
+    location: str
 
 class LLMResponse(BaseModel):
     response: str

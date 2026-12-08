@@ -9,8 +9,8 @@ if (!backend_url) {
 }
 
 type Source = {
-  file: string;
-  page: number;
+  title: string;
+  location: string;
 };
 
 type Message = {
@@ -87,7 +87,27 @@ export default function Home() {
   const [chatHistory, setChatHistory] = useState<Message[]>([]);
   const [selectedModel, setSelectedModel] = useState("llama3:instruct");
   const [modelSelectorDisabled, setModelSelectorDisabled] = useState(false);
-  
+  const [isLoading, setIsLoading] = useState(false);
+  const copyMessage = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (err) {
+      console.error("Copy failed:", err);
+    }
+  };
+  const chatHistoryRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+    const container = chatHistoryRef.current;
+    if (!container) return;
+    const offset = 150;
+    container.scrollTo({
+      top: Math.max(
+        container.scrollHeight - container.clientHeight - offset,
+        0
+      ),
+      behavior: "smooth",
+    });
+  }, [chatHistory]);
   //console.log("API URL:", backend_url);
 
   const clearChat = async (): Promise<void> => {
@@ -114,7 +134,7 @@ export default function Home() {
 
   const fetchBotReply = async (userInput: string): Promise<{
   response: string;
-  sources: { file: string; page: number }[];}> => {
+  sources: Source[]}> => {
     // This is a placeholder; eventually you'd call your Python backend.
     console.log("Sending to API:", userInput);
     //return new Promise((resolve) =>
@@ -137,24 +157,55 @@ export default function Home() {
   };
 
   const handleSend = async () => {
-    if (input.trim() === "") return;
 
-    setModelSelectorDisabled(true);
+    if (input.trim() === "" || isLoading) {
+      return;
+    }
 
-    const newUserMessage: Message = { role: "user", text: input };
-    setChatHistory((prev) => [...prev, newUserMessage]);
-    setInput("");
+    setIsLoading(true);
 
-    const botResponse = await fetchBotReply(input);
+    try {
 
-    const newBotMessage: Message = {
-		role: "bot",
-		text: botResponse.response,
-		sources: botResponse.sources
-	};
+      setModelSelectorDisabled(true);
 
-    setChatHistory((prev) => [...prev, newBotMessage]);
+      const newUserMessage: Message = {
+        role: "user",
+        text: input,
+      };
+
+      setChatHistory((prev) => [
+        ...prev,
+        newUserMessage,
+      ]);
+
+      setInput("");
+
+      const botResponse =
+        await fetchBotReply(input);
+
+      const newBotMessage: Message = {
+        role: "bot",
+        text: botResponse.response,
+        sources: botResponse.sources,
+      };
+
+      setChatHistory((prev) => [
+        ...prev,
+        newBotMessage,
+      ]);
+
+    } catch (err) {
+
+      console.error(err);
+
+    } finally {
+
+      setIsLoading(false);
+
+    }
+
   };
+
 
   const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
@@ -223,7 +274,11 @@ export default function Home() {
         {/* Main screen */}
         <div className="flex flex-col h-[93vh] p-4">
           {/* Chat History */}
-          <div id="chathistory" className="flex-1 mb-4 space-y-2 overflow-y-auto  flex flex-col">
+          <div
+            id="chathistory"
+            ref={chatHistoryRef}
+            className="flex-1 mb-4 space-y-2 overflow-y-auto flex flex-col"
+          >
             {chatHistory.map((msg, index) => (
               
 			  
@@ -236,7 +291,20 @@ export default function Home() {
 					  : "bg-textbotchatbackground self-start"
 				  }`}
 				>
-				  <div>{msg.text}</div>
+				  <div className="flex flex-col gap-2">
+
+            <div>{msg.text}</div>
+
+            <div className="flex justify-end">
+              <button
+                onClick={() => copyMessage(msg.text)}
+                className="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+              >
+                Copy
+              </button>
+            </div>
+
+          </div>
 
 				  {msg.role === "bot" &&
 					msg.sources &&
@@ -245,10 +313,29 @@ export default function Home() {
 						<div className="font-semibold">Sources</div>
 
 						{msg.sources.map((source, idx) => (
-						  <div key={idx}>
-							{source.file} (Page {source.page})
-						  </div>
-						))}
+              <div key={idx} className="mt-2">
+
+                {source.location.startsWith("http") ? (
+                  <a
+                    href={source.location}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-blue-500 underline"
+                  >
+                    {source.title}
+                  </a>
+                ) : (
+                  <>
+                    <div className="font-medium">
+                      {source.title}
+                    </div>
+
+                    <div>{source.location}</div>
+                  </>
+                )}
+
+              </div>
+            ))}
 					  </div>
 					)}
 				</div>
@@ -264,8 +351,16 @@ export default function Home() {
             {/* Chat Input */}
             <ChatInput input={input} onChange={handleChange} />
 
-            <button onClick={handleSend} className="absolute bottom-2 right-2 px-6 py-2 m-2 bg-gray-500 text-white rounded-md cursor-pointer transition">
-              Send
+            <button
+              onClick={handleSend}
+              disabled={isLoading}
+              className={`absolute bottom-2 right-2 px-6 py-2 m-2 text-white rounded-md transition ${
+                isLoading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-gray-500 cursor-pointer"
+              }`}
+            >
+              {isLoading ? "Thinking..." : "Send"}
             </button>
           </div>
         </div>

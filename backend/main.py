@@ -2,7 +2,15 @@
 
 from fastapi import FastAPI, HTTPException
 from schemas import PromptRequest, LLMResponse, ModelSelectRequest
-from model.llm import generate_response, chat_history, set_model, get_model
+"""from model.llm import generate_response, chat_history, set_model, get_model
+"""
+from model.llm_router import (
+    generate_response,
+    chat_history,
+    set_model,
+    get_model
+)
+
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 import os

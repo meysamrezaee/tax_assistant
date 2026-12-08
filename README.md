@@ -4,7 +4,7 @@ A full-stack Retrieval-Augmented Generation (RAG) chatbot designed to answer tax
 
 <img src="screenshot.png" alt="Tax Assistant chatbot User Interface">
 
-The application combines FastAPI, Next.js, ChromaDB, LangChain, and Ollama to provide document-grounded responses with page-level source citations. Unlike traditional chatbots, answers are generated from retrieved tax documents rather than relying solely on LLM knowledge.
+The application combines FastAPI, Next.js, ChromaDB, LangChain, Ollama, and web search to provide grounded responses with source citations. Answers are generated using official Canadian tax documents when available and can fall back to web search when the retrieved documents are insufficient to reliably answer the question.
 
 ## Key Highlights
 
@@ -19,6 +19,7 @@ The application combines FastAPI, Next.js, ChromaDB, LangChain, and Ollama to pr
 - LLM-as-a-Judge answer quality scoring
 - Retrieval performance metrics (Hit Rate & Recall)
 - No paid APIs required
+- Document retrieval with web search fallback
 
 ## Project Structure
 
@@ -66,6 +67,7 @@ tax_assistant/
 - Retrieval hit rate measurement
 - Retrieval recall measurement
 - Evaluation result reporting
+- Web search fallback for questions not fully covered by local tax documents
 
 
 ## System Architecture
@@ -97,6 +99,7 @@ The architecture consists of three primary stages:
 ## Skills Demonstrated
 
 - Retrieval-Augmented Generation (RAG)
+- Hybrid RAG (Document Retrieval + Web Search)
 - Vector Databases
 - Semantic Search
 - Large Language Models
@@ -450,14 +453,39 @@ Enter a tax-related question, for example:
 What is the current GST rate?
 ```
 
+### Example Conversation
+
+User:
+
+```text
+In Canada, how much of an individual's medical expenses can be claimed on their income tax return for a tax year?
+```
+
+User:
+
+```text
+Has this changed for the year 2026?
+```
+
+User:
+
+```text
+What if my spouse paid those expenses instead?
+```
+
+The assistant maintains conversational context across multiple turns, retrieves relevant tax documents, and performs web searches when additional information is required to answer follow-up questions.
+
+
+
 The system will:
 
-1. Retrieve relevant tax document sections
-2. Build a context-aware prompt
-3. Send the prompt to Ollama
-4. Return a document-grounded response
-
-Responses maintain chat context throughout the session.
+- Retrieve relevant tax document sections
+- Evaluate whether the retrieved documents are sufficient
+- Perform a web search when additional information is required
+- Build a context-aware prompt
+- Send the prompt to Ollama
+- Return a grounded response with source citations
+- Responses maintain chat context throughout the session.
 
 ### Current Endpoints
 
